@@ -1,11 +1,43 @@
 import { useState } from 'react'
-import './Login.css'
+import './login.css'
 
 function Login() {
   const [isLogin, setIsLogin] = useState(true)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const url = isLogin
+    ? "http://localhost:5000/api/auth/login"
+    : "http://localhost:5000/api/auth/register";
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message || "Something went wrong");
+      return;
+    }
+
+    alert(data.message || "Success!");
+  } catch (error) {
+    alert("Cannot connect to backend");
+  }
+};
 
   return (
     <div className="auth-container">
