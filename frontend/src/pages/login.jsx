@@ -27,13 +27,17 @@ function Login() {
     });
 
     const data = await response.json();
-
     if (!response.ok) {
-      alert(data.message || "Something went wrong");
-      return;
+      alert(data.message || "Login failed");
+    } else {
+      alert(data.message || "Success!");
+
+      if (isLogin) {
+        window.location.href = "/";
+      }
     }
 
-    alert(data.message || "Success!");
+    
   } catch (error) {
     alert("Cannot connect to backend");
   }

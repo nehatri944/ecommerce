@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from 
+import { BrowserRouter, Routes, Route, Link} from 
 'react-router-dom'
 import Login from './pages/login'
+import Products from './pages/products'
 
 import './App.css'
 
-function Home() {
+function Home({cart,setCart,addToCart}){
   const [message, setMessage] = useState("Connecting...");
   useEffect(() => {
     fetch("http://localhost:5000/")
@@ -35,35 +36,11 @@ function Home() {
     }
   ]
 
-  // Store cart products
-  const [cart, setCart] = useState([])
-
-  // Add product to cart
-  const addToCart = (product) => {
-    setCart((previousCart) => {
-      const existing = previousCart.find(
-        (item) => item.id === product.id
-      )
-
-      if (existing) {
-        return previousCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
-      }
-
-      return [...previousCart, { ...product, quantity: 1 }]
-    })
-
-    alert(product.name + ' added to cart!')
-  }
 
   // Calculate total quantity
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity, 0
   )
-
   // Calculate total price
   const totalPrice = cart.reduce(
     (total, item) => total + item.price * item.quantity, 0
@@ -79,11 +56,11 @@ function Home() {
         <p>{message}</p>
 
         <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#products">Products</a>
-          <a href="#">About</a>
-          <a href="#">Contact</a>
-          <a href="/login">Login</a>
+          <Link to="/">Home</Link>
+          <Link to="/products">Products</Link>
+          <Link to="/about">About</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/login">Login</Link>
         </div>
 
         <button
@@ -170,21 +147,45 @@ function Home() {
     </div>
   )
 }
-
+function About() {
+  return (
+    <div>
+      <h1>About ShopSphere</h1>
+      <p>Welcome to ShopSphere!</p>
+      <p>We provide amazing products at affordable prices.</p>
+      <Link to="/">Back to Home</Link>
+    </div>
+  )
+}
 function App() {
-  const [message, setMessage] = useState("Connecting...");
+  const [cart, setCart] = useState([]);
 
-  useEffect(() => {
-    fetch("http://localhost:5000/")
-      .then((res) => res.json())
-      .then((data) => setMessage(data.message))
-      .catch(() => setMessage("Backend connection failed"));
-    }, []);
+  const addToCart = (product) => {
+    setCart((previousCart) => {
+      const existing = previousCart.find(
+        (item) => item.id === product.id
+      );
+
+      if (existing) {
+        return previousCart.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [...previousCart, { ...product, quantity: 1 }];
+    });
+    alert(product.name + " added to cart!");
+  };
+  
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home cart={cart} setCart={setCart} addToCart={addToCart} />}/>
         <Route path="/login" element={<Login />} />
+        <Route path="/about" element={<About/>} />
+        <Route path="/products" element={<Products addToCart={addToCart} />}/>
       </Routes>
     </BrowserRouter>
   )
